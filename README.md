@@ -59,6 +59,10 @@ The extension changes initial values only. It does not introduce bounds on poste
 
 See [C build instructions and attribution](c/README.md).
 
+## Future directions
+
+I hope to explore user-specified bounds on parameter priors and more flexible ways to incorporate information from the literature, initially focusing on divergence and introgression times. This could include both bounded priors and informative distributions that express uncertainty in published estimates. The aim would be to incorporate external evidence into joint inference and assess how sensitive the results are to those prior choices. This is a proposed extension; the current code only controls starting values.
+
 ## Scope and attribution
 
 The scripts were developed and refined during my research, with AI-assisted coding and review. I am responsible for checking their behavior and the material shared here.
