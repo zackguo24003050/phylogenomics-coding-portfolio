@@ -61,75 +61,53 @@ See [C build instructions and attribution](c/README.md).
 
 ## Future directions
 
-I would like to extend the initializer work into **node-specific time constraints and literature-informed priors**, starting with a fixed demographic network. The following is a proposed design, not an implemented feature. It contains no study-specific dates or parameter settings.
+I would like to add **time limits for particular events and priors informed by published research**, starting with a fixed demographic network. This is a future plan; the current C extension only sets starting values. The examples below contain no study-specific dates or settings.
 
 ### Existing time prior
 
-BPP's `tauprior` specifies a gamma or inverse-gamma distribution for the root age. For the inverse-gamma option,
+BPP's `tauprior` sets a gamma or inverse-gamma distribution for the root age: the oldest split in the model. For an inverse-gamma prior with parameters $\alpha$ and $\beta$, its mean is
 
 $$
-p(\tau_R)=\frac{\beta^\alpha}{\Gamma(\alpha)}
-\tau_R^{-(\alpha+1)}\exp(-\beta/\tau_R),\qquad \tau_R>0,
+E[\tau_R]=\frac{\beta}{\alpha-1},\qquad \alpha>1.
 $$
 
-with mean $\beta/(\alpha-1)$ when $\alpha>1$. Other node ages follow a joint time prior subject to the tree or network ordering; they do not each receive an independent copy of this root prior. See the [BPP manual](https://bpp.github.io/bpp-manual/bpp-4-manual/#21-tauprior).
-
-For the undated, fixed-network setting in the supported source version, the time-dependent part can be written as
-
-$$
-p_0(\boldsymbol\tau\mid S)\propto
-p(\tau_R)\tau_R^{-(d-1)}
-\mathbf{1}\{\boldsymbol\tau\in\mathcal A(S)\},
-$$
-
-where $d$ counts independently proposed ages, including the root, and $\mathcal A(S)$ is the region allowed by the network. Nodes sharing one event time represent one age parameter. The root-prior update in [`propose_tau`](https://github.com/bpp/bpp/blob/4c48d9d96e9b64a6fb5755d57fe845832daf9853/src/stree.c#L5800-L5965) includes this $\tau_R^{-(d-1)}$ factor. This formulation is scoped to that setting, rather than every BPP analysis mode.
+Changing these parameters changes the expected age and how widely ages are spread. However, this does not directly specify a minimum age for a particular introgression event. The other event times are related to the root and to each other through the model's time ordering. See the [BPP manual](https://bpp.github.io/bpp-manual/bpp-4-manual/#21-tauprior).
 
 ### Example: an introgression event cannot be too recent
 
-Suppose independent evidence indicates that an event occurred **at least $T_{\min}$ years ago**. Ages increase backwards from the present, so this imposes a lower bound, not an upper bound. Under a strict clock with a fixed rate $\mu_y$ per site per year,
+Suppose independent evidence says an event happened **at least $T_{\min}$ years ago**. Because ages are measured backwards from today, this means setting a **minimum age**, or a lower bound on its $\tau$.
+
+BPP measures time in expected substitutions per site. With a fixed clock rate $\mu_y$ per site per year, the conversion is
 
 $$
-\tau_k=\mu_y T_k,\qquad L_k=\mu_y T_{\min},\qquad \tau_k\ge L_k.
+\tau=\mu_y T,\qquad \tau\ge\mu_y T_{\min}.
 $$
 
-If the rate is per generation, the conversion is instead $\tau_k=\mu_g T_k/g$, where $g$ is years per generation. These are symbolic examples, not assumptions used in the unpublished study. BPP's time units and conversion are described under [model parameters](https://bpp.github.io/bpp-manual/bpp-4-manual/#model-parameters).
+The rate and time must use matching units; a rate per generation also requires a generation-length conversion. See BPP's [time units](https://bpp.github.io/bpp-manual/bpp-4-manual/#model-parameters).
 
-One clear target is the existing **joint prior conditioned on the allowed interval**:
-
-$$
-p_C(\boldsymbol\tau\mid S)=
-\frac{p_0(\boldsymbol\tau\mid S)
-\mathbf{1}\{L_k\le\tau_k\le U_k\}}{Z_C},
-$$
-
-where $U_k=\infty$ for a lower bound alone and $Z_C$ is the probability of the constraint under the original joint prior. The network's age ordering still applies. With a fixed network, fixed bounds and fixed prior hyperparameters, $Z_C$ is constant and cancels from Metropolis–Hastings ratios. A proposal outside the interval has zero acceptance probability; valid proposals retain the existing ratio when the proposal mechanism is unchanged.
+The proposed feature would give zero prior probability to ages below this limit. Within the allowed region, it would preserve the relative probabilities from the existing joint prior. The model's other time-ordering rules would still apply. This changes the prior throughout the analysis, rather than just choosing an older starting point.
 
 ### How I would implement it
 
-1. **Read bounds by node label.** Map labels to independent age parameters, combine bounds on nodes that share an age, and reject specifications incompatible with the network ordering.
-2. **Initialize inside the allowed region.** Generate valid starting ages while preserving parent–child ordering and shared-event equalities. The current initializer could help supply valid states, but initialization alone cannot enforce a prior constraint.
-3. **Check every move that changes ages.** Begin by retaining the existing proposals and rejecting any candidate state that violates a bound. Cover both local tau moves and joint scaling moves. BPP's [`prop_mixing.c`](https://github.com/bpp/bpp/blob/4c48d9d96e9b64a6fb5755d57fe845832daf9853/src/prop_mixing.c#L466-L540) also changes ages, so editing only `propose_tau` would be insufficient. Rejected moves must restore all affected state.
-4. **Improve efficiency after checking correctness.** Bound-aware proposals may reduce rejection, but their proposal ratios must remain correct. BPP's local time moves also rescale gene-tree ages, so demographic boundaries, proposal limits and transformation Jacobians need separate treatment.
+1. **Let users name an event and set its limits.** Read a lower bound, an upper bound, or both, using the node labels in their model. Check that the limits are compatible with the other event times.
+2. **Start within those limits.** Initialize ages that satisfy both the new bounds and the model's existing rules.
+3. **Enforce the limits throughout MCMC.** Reject proposed updates that move an age outside its allowed interval. This must cover both updates to individual ages and updates that scale several ages together. BPP has both kinds of update, so checking only the starting point or one function would not be enough. See the existing [tau updates](https://github.com/bpp/bpp/blob/4c48d9d96e9b64a6fb5755d57fe845832daf9853/src/stree.c#L5800-L5965) and [joint scaling updates](https://github.com/bpp/bpp/blob/4c48d9d96e9b64a6fb5755d57fe845832daf9853/src/prop_mixing.c#L466-L540).
+4. **Then improve sampling efficiency.** Once the basic version is correct, explore ways to propose more values inside the allowed range without changing the distribution being sampled.
 
-### Literature-informed distributions
+### Using uncertain estimates from the literature
 
-A published age estimate usually carries uncertainty. Instead of a hard cutoff, a positive calibration factor $w(\tau_k)$ could favor a plausible range while retaining probability outside it:
+Published dates are often approximate. A softer option would give more prior weight to ages near a published estimate while still allowing ages outside that range. The width of this preference would reflect uncertainty in the external evidence.
 
-$$
-p_{\mathrm{cal}}(\boldsymbol\tau\mid S)
-\propto p_0(\boldsymbol\tau\mid S)w(\tau_k).
-$$
-
-For example, a lognormal factor could represent an uncertain event age. Each affected move would add $\log w(\tau_k')-\log w(\tau_k)$ to its log acceptance ratio. Multiplying by this factor does **not** generally make the marginal prior on that node exactly lognormal, because the joint time prior and ordering also shape it. External evidence should be chosen independently of the sequence data being analysed to avoid counting the same evidence twice.
+This information would enter the prior calculation used to accept or reject MCMC updates. The final prior would also depend on the existing time prior and the model's ordering rules. I would use independent evidence, so that the same sequence data are not counted twice, and compare results under different plausible prior choices.
 
 ### Main difficulties and validation
 
-- **Coupled ages:** a constraint on one event can change the prior distributions of other ages, including the root. Network mirror nodes and shared ages must remain consistent.
-- **Normalization:** conditioning the whole joint prior is different from truncating and renormalizing each node's conditional prior while preserving the original root marginal. The latter can introduce state-dependent normalizing terms. Even the global $Z_C$ needs reconsideration when comparing models or estimating prior hyperparameters.
-- **Clock uncertainty:** a fixed threshold in years becomes a rate-dependent threshold in substitution units if the clock rate is estimated. Supporting that would extend the first implementation.
-- **Sampling near boundaries:** repeated rejection can slow mixing. A constrained posterior is a changed model, so faster convergence or improved biological accuracy is not guaranteed.
+- **Event times are connected.** Some nodes share the same event time, and ancestral events must precede their descendants. A bound on one age can therefore affect other ages too.
+- **The probability calculations must remain correct.** Removing part of a prior changes its total probability, which must be rescaled to one. For the proposed fixed-model analysis with fixed bounds and prior settings, this overall rescaling cancels from MCMC acceptance ratios. More flexible versions would need further work.
+- **Dates depend on the clock rate.** Uncertainty in that rate also affects the conversion from years to BPP's time units.
+- **Tight bounds can slow sampling.** Many proposed updates may be rejected. The aim is to represent external evidence clearly, not to assume that adding bounds will automatically improve the estimates.
 
-I would first test a single bounded age on a small synthetic network: compare prior-only simulations with a calculable truncated prior, verify that every move respects the bounds, and check that disabling the feature reproduces stock behavior. Broader support would follow only after tests for shared ages, infeasible constraints and checkpoint restarts. The initial goal is a transparent way to incorporate external evidence and measure sensitivity to it.
+I would begin with one constrained age on a small, artificial network. Tests would check that sampled ages follow the intended prior when sequence data are turned off, that no update crosses a bound, and that disabling the feature restores the original behavior. I would then test shared ages, conflicting limits and checkpoint restarts before extending it to more complex models.
 
 ## Scope and attribution
 
