@@ -73,7 +73,9 @@ $$
 
 Changing these parameters changes the expected age and how widely ages are spread. However, this does not directly specify a minimum age for a particular introgression event. The other event times are related to the root and to each other through the model's time ordering. See the [BPP manual](https://bpp.github.io/bpp-manual/bpp-4-manual/#21-tauprior).
 
-### Example: an introgression event cannot be too recent
+### Motivation and example: an introgression event cannot be too recent
+
+This idea grew out of my analysis of Neanderthal-to-modern-human introgression. Some inferred event times appeared too recent to be biologically plausible. This led me to ask how an independently supported minimum age could be incorporated explicitly into the model. A bound on the time of that event would let me examine how this external information affects the jointly estimated demographic parameters.
 
 Suppose independent evidence says an event happened **at least $T_{\min}$ years ago**. Because ages are measured backwards from today, this means setting a **minimum age**, or a lower bound on its $\tau$.
 
@@ -87,7 +89,7 @@ The rate and time must use matching units; a rate per generation also requires a
 
 The proposed feature would give zero prior probability to ages below this limit. An upper bound could similarly exclude ages that are too old, or both bounds could define an allowed interval, $L\le\tau\le U$. Within the allowed region, the relative probabilities from the existing joint prior would be preserved. The model's other time-ordering rules would still apply.
 
-These bounds would remain in force throughout sampling. Starting a chain at an older age alone cannot do this, because later MCMC updates can move it to younger ages. The example is symbolic and contains no study-specific dates or settings.
+These bounds would remain in force throughout sampling. Starting a chain at an older age alone cannot do this, because later MCMC updates can move it to younger ages. The equations illustrate the proposed feature without disclosing study-specific dates or settings.
 
 ### How I would implement it
 
