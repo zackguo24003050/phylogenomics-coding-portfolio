@@ -61,7 +61,7 @@ See [C build instructions and attribution](c/README.md).
 
 ## Future directions
 
-I would like to add **time limits for particular events and priors informed by published research**, starting with a fixed demographic network. This is a future plan; the current C extension only sets starting values. The examples below contain no study-specific dates or settings.
+My next planned step is to add **hard lower and upper bounds on particular event times in BPP**. Users would identify an event by its node label and specify the ages it is allowed to take. I would start with a fixed demographic network and a fixed clock rate. This feature is not yet implemented; the current C extension only sets starting values.
 
 ### Existing time prior
 
@@ -85,29 +85,27 @@ $$
 
 The rate and time must use matching units; a rate per generation also requires a generation-length conversion. See BPP's [time units](https://bpp.github.io/bpp-manual/bpp-4-manual/#model-parameters).
 
-The proposed feature would give zero prior probability to ages below this limit. Within the allowed region, it would preserve the relative probabilities from the existing joint prior. The model's other time-ordering rules would still apply. This changes the prior throughout the analysis, rather than just choosing an older starting point.
+The proposed feature would give zero prior probability to ages below this limit. An upper bound could similarly exclude ages that are too old, or both bounds could define an allowed interval, $L\le\tau\le U$. Within the allowed region, the relative probabilities from the existing joint prior would be preserved. The model's other time-ordering rules would still apply.
+
+These bounds would remain in force throughout sampling. Starting a chain at an older age alone cannot do this, because later MCMC updates can move it to younger ages. The example is symbolic and contains no study-specific dates or settings.
 
 ### How I would implement it
 
-1. **Let users name an event and set its limits.** Read a lower bound, an upper bound, or both, using the node labels in their model. Check that the limits are compatible with the other event times.
+1. **Let users name an event and set its limits.** Read a lower bound, an upper bound, or both, using the node labels in their model. Check that an allowed set of ages exists under both the bounds and the network's ordering rules.
 2. **Start within those limits.** Initialize ages that satisfy both the new bounds and the model's existing rules.
 3. **Enforce the limits throughout MCMC.** Reject proposed updates that move an age outside its allowed interval. This must cover both updates to individual ages and updates that scale several ages together. BPP has both kinds of update, so checking only the starting point or one function would not be enough. See the existing [tau updates](https://github.com/bpp/bpp/blob/4c48d9d96e9b64a6fb5755d57fe845832daf9853/src/stree.c#L5800-L5965) and [joint scaling updates](https://github.com/bpp/bpp/blob/4c48d9d96e9b64a6fb5755d57fe845832daf9853/src/prop_mixing.c#L466-L540).
 4. **Then improve sampling efficiency.** Once the basic version is correct, explore ways to propose more values inside the allowed range without changing the distribution being sampled.
 
-### Using uncertain estimates from the literature
-
-Published dates are often approximate. A softer option would give more prior weight to ages near a published estimate while still allowing ages outside that range. The width of this preference would reflect uncertainty in the external evidence.
-
-This information would enter the prior calculation used to accept or reject MCMC updates. The final prior would also depend on the existing time prior and the model's ordering rules. I would use independent evidence, so that the same sequence data are not counted twice, and compare results under different plausible prior choices.
-
 ### Main difficulties and validation
 
 - **Event times are connected.** Some nodes share the same event time, and ancestral events must precede their descendants. A bound on one age can therefore affect other ages too.
-- **The probability calculations must remain correct.** Removing part of a prior changes its total probability, which must be rescaled to one. For the proposed fixed-model analysis with fixed bounds and prior settings, this overall rescaling cancels from MCMC acceptance ratios. More flexible versions would need further work.
-- **Dates depend on the clock rate.** Uncertainty in that rate also affects the conversion from years to BPP's time units.
-- **Tight bounds can slow sampling.** Many proposed updates may be rejected. The aim is to represent external evidence clearly, not to assume that adding bounds will automatically improve the estimates.
+- **The probability calculations must remain correct.** Excluding ages changes the prior's total probability, which must be rescaled to one. With a fixed network, fixed bounds and fixed prior settings, this overall rescaling cancels from MCMC acceptance ratios. Keeping the existing proposals and rejecting out-of-bounds updates would therefore be the starting implementation.
+- **Dates depend on the clock rate.** The first version would use a fixed rate to convert years into BPP's time units. A different assumed rate would change the numerical bounds.
+- **Tight bounds can slow sampling.** Many proposed updates may be rejected. More efficient proposals would need checks that they still sample the intended constrained distribution.
 
-I would begin with one constrained age on a small, artificial network. Tests would check that sampled ages follow the intended prior when sequence data are turned off, that no update crosses a bound, and that disabling the feature restores the original behavior. I would then test shared ages, conflicting limits and checkpoint restarts before extending it to more complex models.
+I would begin with one constrained age on a small, artificial network. Tests would check that sampled ages follow the intended prior when sequence data are turned off, that no accepted update crosses a bound, and that disabling the feature restores the original behavior. I would then test shared ages, conflicting limits and checkpoint restarts.
+
+The goal is a clear, reproducible way to enforce explicit age limits. Where independent evidence supports such limits, I would also compare alternative bounds to understand how much they affect the estimates.
 
 ## Scope and attribution
 
