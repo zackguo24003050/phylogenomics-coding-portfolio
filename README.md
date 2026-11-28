@@ -133,6 +133,6 @@ I would first test a single bounded age on a small synthetic network: compare pr
 
 ## Scope and attribution
 
-The scripts were developed and refined during my research, with AI-assisted coding and review. I am responsible for checking their behavior and the material shared here.
+The scripts were developed and refined during my research, with AI-assisted coding and review. 
 
-The C extension builds on [BPP](https://github.com/bpp/bpp), developed by Tomas Flouri, Bruce Rannala, Ziheng Yang and contributors; its licensing information is in [c/README.md](c/README.md). The abstract retains its manuscript authorship and is not covered by the code license.
+The C extension builds on [BPP](https://github.com/bpp/bpp), developed by Tomas Flouri, Bruce Rannala, Ziheng Yang and contributors; its licensing information is in [c/README.md](c/README.md). 
