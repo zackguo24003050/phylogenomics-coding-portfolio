@@ -36,4 +36,4 @@ This interface sets theta and tau starting values only; it does not set phi. All
 
 ## Attribution and license
 
-BPP is developed by Tomas Flouri, Bruce Rannala, Ziheng Yang and contributors. Its source uses the GNU Affero General Public License, version 3 or later. The initializer extension and build helper in this directory are distributed under the same terms; see [LICENSE](LICENSE). These additions are not part of an official BPP release. The license does not apply to the research abstract.
+BPP is developed by Tomas Flouri, Bruce Rannala, Ziheng Yang and contributors. Its source uses the GNU Affero General Public License, version 3 or later. The initializer extension and build helper in this directory are distributed under the same terms; see [LICENSE](LICENSE). These additions are not part of an official BPP release. 
