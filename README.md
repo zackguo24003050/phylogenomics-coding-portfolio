@@ -6,6 +6,12 @@ The associated manuscript is in preparation. **Study data and study-specific ana
 
 [Read the one-page research abstract](abstract/Abstract.pdf). This is an abstract-only document, not the full manuscript.
 
+## Research overview
+
+![Simplified tree showing earlier gene flow from modern-human ancestors to Neanderthals and later gene flow in the reverse direction.](figures/two-events.svg)
+
+This illustration is deliberately simplified for public presentation while the manuscript is unpublished. It shows only the two directions of introgression; study-specific samples, detailed population relationships, parameter labels, dates and estimates are omitted. Branch lengths do not represent time.
+
 ## Python scripts
 
 All scripts use the Python standard library and run with Python 3.10 or later.
