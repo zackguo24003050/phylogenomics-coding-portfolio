@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="880" height="440" viewBox="0 0 880 440" role="img" aria-labelledby="title desc">
   <title id="title">Simplified illustration of two introgression events</title>
-  <desc id="desc">Two conceptual lineages share an ancestor. Earlier gene flow goes from modern-human ancestors to Neanderthals; later gene flow goes from Neanderthals to modern humans. Branch lengths are not time-scaled. No study-specific samples, model parameters or estimates are shown.</desc>
+  <desc id="desc">Two conceptual lineages share an ancestor. Ancient gene flow goes from modern-human ancestors to Neanderthals; recent gene flow goes from Neanderthals to modern humans. Branch lengths are not time-scaled. No study-specific samples, model parameters or estimates are shown.</desc>
   <defs>
     <marker id="blue-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
       <path d="M 0 0 L 10 5 L 0 10 Z" fill="#0072B2"/>
@@ -14,9 +14,9 @@
     <text x="440" y="38" font-size="22" font-weight="700" fill="#17212B">Two directions of gene flow</text>
     <path d="M 440 64 V 88 M 250 346 V 135 L 440 88 L 630 135 V 346" fill="none" stroke="#4B5563" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>
     <path d="M 252 205 H 626" fill="none" stroke="#0072B2" stroke-width="3" stroke-dasharray="8 5" marker-end="url(#blue-arrow)"/>
-    <text x="440" y="176" font-size="16" font-weight="700" fill="#0072B2">Earlier introgression</text>
+    <text x="440" y="176" font-size="16" font-weight="700" fill="#0072B2">Ancient introgression</text>
     <path d="M 628 296 H 254" fill="none" stroke="#C45100" stroke-width="3" stroke-dasharray="8 5" marker-end="url(#orange-arrow)"/>
-    <text x="440" y="267" font-size="16" font-weight="700" fill="#C45100">Later introgression</text>
+    <text x="440" y="267" font-size="16" font-weight="700" fill="#C45100">Recent introgression</text>
     <text x="250" y="378" font-size="18" font-weight="700" fill="#17212B">Modern-human lineage</text>
     <text x="630" y="378" font-size="18" font-weight="700" fill="#17212B">Neanderthal lineage</text>
     <text x="440" y="418" font-size="13" fill="#5C6570">Conceptual illustration; branch lengths are not time-scaled.</text>
