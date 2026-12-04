@@ -117,6 +117,6 @@ The goal is a clear, reproducible way to enforce explicit age limits. Where inde
 
 ## Scope and attribution
 
-The scripts were developed and refined during my research, with AI-assisted coding and review. 
+The scripts were developed and refined during my research, with AI-assisted review. 
 
 The C extension builds on [BPP](https://github.com/bpp/bpp), developed by Tomas Flouri, Bruce Rannala, Ziheng Yang and contributors; its licensing information is in [c/README.md](c/README.md). 
