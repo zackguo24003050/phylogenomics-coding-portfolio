@@ -8,7 +8,7 @@ The associated manuscript is in preparation. **Study data and study-specific ana
 
 ## Research overview
 
-![Simplified tree showing ancient gene flow from modern-human ancestors to Neanderthals and recent gene flow in the reverse direction.](figures/two-events.svg)
+![Simplified tree showing ancient gene flow from modern-human ancestors to Neanderthals and recent gene flow in the reverse direction.](figures/two-events.svg?v=395d89f)
 
 This illustration is deliberately simplified for public presentation while the manuscript is unpublished. It shows only the two directions of introgression; study-specific samples, detailed population relationships, parameter labels, dates and estimates are omitted. Branch lengths do not represent time.
 
